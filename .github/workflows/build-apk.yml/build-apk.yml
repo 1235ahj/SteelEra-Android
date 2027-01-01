@@ -1,0 +1,36 @@
+name: Build SteelEra APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'SteelEra_Android_Project(2).zip'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Extract Android project
+        run: |
+          unzip -o 'SteelEra_Android_Project(2).zip' -d project
+          find project -maxdepth 4 -type f
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Build APK
+        run: |
+          cd project/SteelEra_Android_Project
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: SteelEra-Android-APK
+          path: project/SteelEra_Android_Project/app/build/outputs/apk/debug/*.apk
